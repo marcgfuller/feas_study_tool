@@ -1,0 +1,1749 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shed Feasibility Check | Modern Shed</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600;700&display=swap');
+
+  :root {
+    --cream: #f5f0e8;
+    --dark: #1a1a16;
+    --green: #4a7c59;
+    --green-light: #6b9472;
+    --text: #2d2d29;
+    --text-muted: #6b6b63;
+    --border: #d4cfc4;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--text);
+    line-height: 1.6;
+  }
+
+  .header {
+    background: var(--dark);
+    color: #fff;
+    padding: 48px 24px;
+    text-align: center;
+  }
+  .header h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(32px, 5vw, 48px);
+    font-weight: 400;
+    margin-bottom: 12px;
+    letter-spacing: -0.5px;
+  }
+  .header p {
+    font-size: 16px;
+    color: rgba(255,255,255,0.75);
+    max-width: 600px;
+    margin: 0 auto;
+  }
+
+  .container {
+    max-width: 800px;
+    margin: -32px auto 60px;
+    padding: 0 20px;
+  }
+
+  .card {
+    background: #fff;
+    border-radius: 8px;
+    padding: 40px;
+    box-shadow: 0 4px 24px rgba(26,26,22,0.08);
+    margin-bottom: 24px;
+  }
+
+  .input-group {
+    margin-bottom: 24px;
+  }
+  .input-group label {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 8px;
+  }
+  .input-group input, .input-group select {
+    width: 100%;
+    padding: 14px 16px;
+    font-family: inherit;
+    font-size: 16px;
+    border: 2px solid var(--border);
+    border-radius: 6px;
+    outline: none;
+    transition: border-color .2s;
+  }
+  .input-group input:focus, .input-group select:focus {
+    border-color: var(--green);
+  }
+
+  .btn-check {
+    display: block;
+    width: 100%;
+    padding: 16px;
+    background: var(--green);
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background .2s;
+  }
+  .btn-check:hover {
+    background: var(--green-light);
+  }
+
+  .verdict {
+    display: none;
+    padding: 32px;
+    border-radius: 8px;
+    margin-top: 24px;
+    text-align: center;
+  }
+  .verdict.show { display: block; }
+  .verdict.feasible { background: #eef6f2; border: 2px solid #b8dac5; }
+  .verdict.caution { background: #fef6ee; border: 2px solid #f0d5b8; }
+  .verdict.unlikely { background: #fceeed; border: 2px solid #e8c0b8; }
+
+  .verdict h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 28px;
+    font-weight: 400;
+    margin-bottom: 12px;
+  }
+  .feasible h2 { color: var(--green); }
+  .caution h2 { color: #b5693a; }
+  .unlikely h2 { color: #c75b4a; }
+
+  .verdict p {
+    font-size: 16px;
+    color: var(--text-muted);
+    margin-bottom: 24px;
+  }
+
+  .jurisdiction-badge {
+    display: inline-block;
+    background: rgba(74,124,89,0.1);
+    color: var(--green);
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 16px;
+  }
+
+  .data-source-badge {
+    display: inline-block;
+    background: rgba(74,124,89,0.05);
+    color: var(--text-muted);
+    padding: 4px 10px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 600;
+    margin-left: 8px;
+    text-transform: uppercase;
+  }
+
+  .gate {
+    background: linear-gradient(to bottom, rgba(245,240,232,0) 0%, rgba(245,240,232,0.9) 30%, rgba(245,240,232,1) 60%);
+    margin: -60px 0 0 0;
+    padding: 80px 32px 32px;
+    text-align: center;
+    border-radius: 0 0 8px 8px;
+  }
+  .gate h3 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 24px;
+    font-weight: 400;
+    margin-bottom: 12px;
+  }
+  .gate p {
+    font-size: 15px;
+    color: var(--text-muted);
+    margin-bottom: 20px;
+  }
+  .gate input {
+    width: 100%;
+    max-width: 400px;
+    padding: 14px 16px;
+    font-family: inherit;
+    font-size: 16px;
+    border: 2px solid var(--border);
+    border-radius: 6px;
+    margin-bottom: 12px;
+  }
+  .gate button {
+    padding: 14px 32px;
+    background: var(--dark);
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity .2s;
+  }
+  .gate button:hover { opacity: 0.9; }
+
+  .full-report {
+    display: none;
+    margin-top: 24px;
+  }
+  .full-report.show { display: block; }
+
+  .metrics {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px,1fr));
+    gap: 16px;
+    margin: 24px 0;
+  }
+  .metric {
+    background: #fff;
+    padding: 20px;
+    border-radius: 8px;
+    text-align: center;
+    border: 1px solid var(--border);
+  }
+  .metric-val {
+    font-family: 'DM Serif Display', serif;
+    font-size: 32px;
+    color: var(--green);
+    margin-bottom: 4px;
+  }
+  .metric-label {
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+
+  .detail-card {
+    background: #fff;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    margin-bottom: 16px;
+    overflow: hidden;
+  }
+  .detail-header {
+    padding: 18px 24px;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .detail-header:hover { background: rgba(74,124,89,0.04); }
+  .detail-header h4 {
+    font-size: 16px;
+    font-weight: 600;
+  }
+  .detail-body {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height .3s ease;
+  }
+  .detail-body.open {
+    max-height: 800px;
+  }
+  .detail-body-content {
+    padding: 0 24px 24px;
+    font-size: 15px;
+    color: var(--text-muted);
+    line-height: 1.7;
+  }
+  .detail-body-content ul {
+    margin: 12px 0;
+    padding-left: 20px;
+  }
+  .detail-body-content li {
+    margin: 8px 0;
+  }
+  .detail-body-content a {
+    color: var(--green);
+    text-decoration: none;
+    font-weight: 600;
+  }
+  .detail-body-content a:hover {
+    text-decoration: underline;
+  }
+
+  .building-dept-link {
+    background: rgba(74,124,89,0.08);
+    padding: 16px;
+    border-radius: 8px;
+    margin: 16px 0;
+    border-left: 3px solid var(--green);
+  }
+  .building-dept-link strong {
+    display: block;
+    margin-bottom: 6px;
+    color: var(--green);
+  }
+
+  .pac-container {
+    border-radius: 6px !important;
+    border-color: var(--border) !important;
+    font-family: 'DM Sans', sans-serif !important;
+  }
+
+  @media(max-width:600px) {
+    .card { padding: 24px 20px; }
+    .header { padding: 36px 20px; }
+  }
+</style>
+</head>
+<body>
+
+    <!-- Hero Section -->
+    <div style="text-align: center; padding: 3rem 1rem; background: linear-gradient(to bottom, #f5f5f5, white); border-bottom: 3px solid var(--accent-color);">
+      <div style="max-width: 900px; margin: 0 auto;">
+        <p style="color: var(--accent-color); font-size: 0.9rem; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 0.5rem; font-weight: 600;">Modern Shed Building Guide</p>
+        <h1 style="font-size: 3rem; margin-bottom: 1rem; color: var(--primary-color); font-weight: 700; letter-spacing: -0.02em; line-height: 1.1;">
+          Can You Build a Shed Here?
+        </h1>
+        <p style="font-size: 1.2rem; color: #555; max-width: 700px; margin: 0 auto 2rem; line-height: 1.6;">
+          Instant zoning rules & building code requirements for 230+ cities, 100+ counties, and all 50 states. Know your local regulations before you build.
+        </p>
+      </div>
+    </div>
+
+
+<div class="header">
+  <h1>Can You Build a Shed in Your Backyard?</h1>
+  <p>Get a detailed feasibility report with your city's specific building codes — 100+ cities covered</p>
+</div>
+
+<div class="container">
+  <div class="card">
+    <div class="input-group">
+      <label>Your Address</label>
+      <input type="text" id="address" placeholder="Start typing your address…" autocomplete="off">
+    </div>
+
+    <div class="input-group">
+      <label>Approximate Lot Size (sq ft) <span style="color:var(--text-muted);font-weight:400">(optional)</span></label>
+      <input type="number" id="lot-size" placeholder="e.g. 6000">
+    </div>
+
+    <div class="input-group">
+      <label>Shed Size</label>
+      <select id="shed-size">
+        <option value="80">Small (8×10 = 80 ft²)</option>
+        <option value="120" selected>Medium (10×12 = 120 ft²)</option>
+        <option value="192">Large (12×16 = 192 ft²)</option>
+        <option value="320">XL (16×20 = 320 ft²)</option>
+      </select>
+    </div>
+
+    <button class="btn-check" onclick="checkFeasibility()">Check Feasibility</button>
+
+    <div id="verdict" class="verdict">
+      <div class="jurisdiction-badge" id="jurisdiction"></div>
+      <h2 id="verdict-title"></h2>
+      <p id="verdict-desc"></p>
+
+      <div class="gate" id="gate">
+        <h3>Want the full breakdown?</h3>
+        <p>Enter your email to unlock detailed building codes, permit info, and local department contacts for <span id="city-name-gate"></span>.</p>
+        <input type="email" id="email" placeholder="your.email@example.com" />
+        <button onclick="unlockReport()">Unlock Full Report</button>
+      </div>
+
+      <div class="full-report" id="full-report">
+        <div class="metrics">
+          <div class="metric">
+            <div class="metric-val" id="lot-val">-</div>
+            <div class="metric-label">Lot Size (ft²)</div>
+          </div>
+          <div class="metric">
+            <div class="metric-val" id="shed-val">-</div>
+            <div class="metric-label">Shed Area (ft²)</div>
+          </div>
+          <div class="metric">
+            <div class="metric-val" id="setback-val">-</div>
+            <div class="metric-label">Min Setback</div>
+          </div>
+          <div class="metric">
+            <div class="metric-val" id="permit-val">-</div>
+            <div class="metric-label">Permit Needed?</div>
+          </div>
+        </div>
+
+        <div id="details-container"></div>
+
+        <div style="text-align:center; margin-top:32px;">
+          <a href="https://www.modern-shed.com/contact" style="display:inline-block;padding:14px 32px;background:var(--dark);color:#fff;text-decoration:none;border-radius:6px;font-weight:600;">Get a Free Consultation →</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// COMPREHENSIVE MUNICIPAL BUILDING CODES DATABASE
+// Top 100 US Cities + Complete CA & WA Coverage
+// Last Updated: February 2026
+
+const MUNICIPAL_CODES = {
+  // ==================== TOP 100 US CITIES ====================
+  
+  // NEW YORK
+  'new york,ny': {
+    name: 'New York City', state: 'NY', permitThreshold: 144, setback: 8, maxHeight: 10,
+    buildingDept: 'NYC Department of Buildings', deptUrl: 'https://www1.nyc.gov/site/buildings',
+    deptPhone: '(212) 393-2000', notes: 'Sheds under 144 sq ft may not require permits but must follow zoning setbacks.'
+  },
+  
+  // CALIFORNIA - TOP CITIES
+  'los angeles,ca': {
+    name: 'Los Angeles', state: 'CA', permitThreshold: 120, setback: 5, maxHeight: 12,
+    buildingDept: 'LA Dept of Building & Safety', deptUrl: 'https://ladbs.org', deptPhone: '(213) 482-0000',
+    notes: 'No permit required for sheds ≤120 sq ft, under 12 ft tall, placed 3+ ft from property line. Roof projection cannot exceed 24 inches.'
+  },
+  'san diego,ca': {
+    name: 'San Diego', state: 'CA', permitThreshold: 120, setback: 5, maxHeight: 15,
+    buildingDept: 'San Diego Development Services', deptUrl: 'https://www.sandiego.gov/development-services',
+    deptPhone: '(619) 446-5000', notes: 'Permit exempt for sheds under 120 sq ft without electrical/plumbing.'
+  },
+  'san jose,ca': {
+    name: 'San Jose', state: 'CA', permitThreshold: 100, setback: 5, maxHeight: 10,
+    buildingDept: 'San Jose Building Division', deptUrl: 'https://www.sanjoseca.gov/building',
+    deptPhone: '(408) 535-3555', notes: 'Limit is 100 sq ft (stricter than state). No setback worries if in back/side yard.'
+  },
+  'san francisco,ca': {
+    name: 'San Francisco', state: 'CA', permitThreshold: 120, setback: 3, maxHeight: 12,
+    buildingDept: 'SF Dept of Building Inspection', deptUrl: 'https://sfdbi.org',
+    deptPhone: '(628) 652-3200', notes: 'Sheds ≤120 sq ft exempt. Must be 3 ft from rear/side property lines.'
+  },
+  'fresno,ca': {
+    name: 'Fresno', state: 'CA', permitThreshold: 120, setback: 3, maxHeight: 12,
+    buildingDept: 'Fresno Building & Safety', deptUrl: 'https://www.fresno.gov/darm/building-safety/',
+    deptPhone: '(559) 621-8277', notes: 'No permit if <120 sq ft, under 12 ft tall, 3+ ft from property lines.'
+  },
+  'sacramento,ca': {
+    name: 'Sacramento', state: 'CA', permitThreshold: 120, setback: 5, maxHeight: 9,
+    buildingDept: 'Sacramento Building', deptUrl: 'https://www.cityofsacramento.gov/cdd/building',
+    deptPhone: '(916) 808-5656', notes: 'Can be 120 sq ft and 9-12 ft tall without permit if 5+ ft from property line.'
+  },
+  'long beach,ca': {
+    name: 'Long Beach', state: 'CA', permitThreshold: 120, setback: 5, maxHeight: 12,
+    buildingDept: 'Long Beach Development Services', deptUrl: 'https://www.longbeach.gov/lbds/',
+    deptPhone: '(562) 570-6651', notes: 'Follows CA state code - 120 sq ft exemption.'
+  },
+  'oakland,ca': {
+    name: 'Oakland', state: 'CA', permitThreshold: 120, setback: 5, maxHeight: 12,
+    buildingDept: 'Oakland Planning & Building', deptUrl: 'https://www.oaklandca.gov/departments/planning-and-building',
+    deptPhone: '(510) 238-3381', notes: 'Standard CA exemption applies - under 120 sq ft.'
+  },
+  'bakersfield,ca': {
+    name: 'Bakersfield', state: 'CA', permitThreshold: 120, setback: 5, maxHeight: 15,
+    buildingDept: 'Bakersfield Building Division', deptUrl: 'https://www.bakersfieldcity.us/192/Building-Division',
+    deptPhone: '(661) 326-3753', notes: 'Follows state code for shed permits.'
+  },
+  'anaheim,ca': {
+    name: 'Anaheim', state: 'CA', permitThreshold: 120, setback: 5, maxHeight: 12,
+    buildingDept: 'Anaheim Planning & Building', deptUrl: 'https://www.anaheim.net/155/Planning-Building',
+    deptPhone: '(714) 765-5139', notes: 'Standard 120 sq ft exemption applies.'
+  },
+  'stockton,ca': {
+    name: 'Stockton', state: 'CA', permitThreshold: 0, setback: 5, maxHeight: 10,
+    buildingDept: 'Stockton Community Development', deptUrl: 'https://www.stocktonca.gov/government/departments/commdev.html',
+    deptPhone: '(209) 937-8561', notes: 'REQUIRES PERMIT for all shed sizes - stricter than state code.'
+  },
+  'riverside,ca': {
+    name: 'Riverside', state: 'CA', permitThreshold: 120, setback: 5, maxHeight: 12,
+    buildingDept: 'Riverside Building & Safety', deptUrl: 'https://www.riversideca.gov/cedd/building-safety',
+    deptPhone: '(951) 826-5741', notes: 'Follows state 120 sq ft exemption.'
+  },
+  'irvine,ca': {
+    name: 'Irvine', state: 'CA', permitThreshold: 120, setback: 5, maxHeight: 12,
+    buildingDept: 'Irvine Building Division', deptUrl: 'https://www.cityofirvine.org/community-development/building-division',
+    deptPhone: '(949) 724-6342', notes: 'Standard CA exemption - 120 sq ft.'
+  },
+  'santa ana,ca': {
+    name: 'Santa Ana', state: 'CA', permitThreshold: 120, setback: 5, maxHeight: 12,
+    buildingDept: 'Santa Ana Planning & Building Agency', deptUrl: 'https://www.santa-ana.org/pba',
+    deptPhone: '(714) 647-5630', notes: 'Follows state code.'
+  },
+  'chula vista,ca': {
+    name: 'Chula Vista', state: 'CA', permitThreshold: 120, setback: 5, maxHeight: 12,
+    buildingDept: 'Chula Vista Building & Safety', deptUrl: 'https://www.chulavistaca.gov/departments/development-services',
+    deptPhone: '(619) 691-5101', notes: '120 sq ft exemption per state code.'
+  },
+  'fremont,ca': {
+    name: 'Fremont', state: 'CA', permitThreshold: 120, setback: 5, maxHeight: 12,
+    buildingDept: 'Fremont Building Division', deptUrl: 'https://www.fremont.gov/1744/Building-Division',
+    deptPhone: '(510) 494-4440', notes: 'State standard applies.'
+  },
+  'san bernardino,ca': {
+    name: 'San Bernardino', state: 'CA', permitThreshold: 120, setback: 5, maxHeight: 12,
+    buildingDept: 'San Bernardino Building & Safety', deptUrl: 'https://www.sbcity.org/city_hall/community_development/building_safety',
+    deptPhone: '(909) 384-5057', notes: 'Follows CA Building Code.'
+  },
+  'modesto,ca': {
+    name: 'Modesto', state: 'CA', permitThreshold: 120, setback: 5, maxHeight: 12,
+    buildingDept: 'Modesto Building Division', deptUrl: 'https://www.modestogov.com/1141/Building-Division',
+    deptPhone: '(209) 577-5284', notes: 'Standard 120 sq ft exemption.'
+  },
+  'fontana,ca': {
+    name: 'Fontana', state: 'CA', permitThreshold: 120, setback: 5, maxHeight: 12,
+    buildingDept: 'Fontana Building & Safety', deptUrl: 'https://www.fontana.org/2180/Building-Safety',
+    deptPhone: '(909) 350-7630', notes: 'CA state exemption applies.'
+  },
+  'oxnard,ca': {
+    name: 'Oxnard', state: 'CA', permitThreshold: 120, setback: 5, maxHeight: 12,
+    buildingDept: 'Oxnard Community Development', deptUrl: 'https://www.oxnard.org/city-department/community-development/',
+    deptPhone: '(805) 385-7450', notes: '120 sq ft exemption per state code.'
+  },
+  'moreno valley,ca': {
+    name: 'Moreno Valley', state: 'CA', permitThreshold: 120, setback: 5, maxHeight: 12,
+    buildingDept: 'Moreno Valley Building & Safety', deptUrl: 'https://www.moval.org/cdd/building-safety/',
+    deptPhone: '(951) 413-3340', notes: 'Follows state building code.'
+  },
+  'huntington beach,ca': {
+    name: 'Huntington Beach', state: 'CA', permitThreshold: 120, setback: 5, maxHeight: 12,
+    buildingDept: 'HB Planning & Building', deptUrl: 'https://www.huntingtonbeachca.gov/government/departments/planning/',
+    deptPhone: '(714) 536-5271', notes: 'Standard CA exemption.'
+  },
+  'glendale,ca': {
+    name: 'Glendale', state: 'CA', permitThreshold: 120, setback: 5, maxHeight: 12,
+    buildingDept: 'Glendale Community Development', deptUrl: 'https://www.glendaleca.gov/government/departments/community-development',
+    deptPhone: '(818) 548-2140', notes: '120 sq ft state exemption.'
+  },
+  'santa clarita,ca': {
+    name: 'Santa Clarita', state: 'CA', permitThreshold: 120, setback: 5, maxHeight: 12,
+    buildingDept: 'Santa Clarita Building & Safety', deptUrl: 'https://www.santa-clarita.com/city-hall/departments/building-safety',
+    deptPhone: '(661) 255-4357', notes: 'Follows CA code.'
+  },
+  'garden grove,ca': {
+    name: 'Garden Grove', state: 'CA', permitThreshold: 120, setback: 5, maxHeight: 12,
+    buildingDept: 'Garden Grove Community Development', deptUrl: 'https://ggcity.org/community-development',
+    deptPhone: '(714) 741-5312', notes: 'State exemption applies.'
+  },
+  'oceanside,ca': {
+    name: 'Oceanside', state: 'CA', permitThreshold: 120, setback: 5, maxHeight: 12,
+    buildingDept: 'Oceanside Development Services', deptUrl: 'https://www.ci.oceanside.ca.us/gov/dev/default.asp',
+    deptPhone: '(760) 435-3500', notes: '120 sq ft CA standard.'
+  },
+  'rancho cucamonga,ca': {
+    name: 'Rancho Cucamonga', state: 'CA', permitThreshold: 120, setback: 5, maxHeight: 12,
+    buildingDept: 'RC Planning Division', deptUrl: 'https://www.cityofrc.us/planning',
+    deptPhone: '(909) 477-2750', notes: 'Standard state exemption.'
+  },
+  'ontario,ca': {
+    name: 'Ontario', state: 'CA', permitThreshold: 120, setback: 5, maxHeight: 12,
+    buildingDept: 'Ontario Building & Safety', deptUrl: 'https://www.ontarioca.gov/Building',
+    deptPhone: '(909) 395-2036', notes: 'Follows CA Building Code.'
+  },
+  'elk grove,ca': {
+    name: 'Elk Grove', state: 'CA', permitThreshold: 120, setback: 5, maxHeight: 12,
+    buildingDept: 'Elk Grove Development Services', deptUrl: 'https://www.elkgrovecity.org/city_hall/departments_divisions/development_services',
+    deptPhone: '(916) 478-2200', notes: 'State code applies.'
+  },
+  'corona,ca': {
+    name: 'Corona', state: 'CA', permitThreshold: 120, setback: 5, maxHeight: 12,
+    buildingDept: 'Corona Development Services', deptUrl: 'https://www.coronaca.gov/government/departments-divisions/development-services',
+    deptPhone: '(951) 736-2265', notes: '120 sq ft exemption.'
+  },
+  'lancaster,ca': {
+    name: 'Lancaster', state: 'CA', permitThreshold: 120, setback: 5, maxHeight: 12,
+    buildingDept: 'Lancaster Building & Safety', deptUrl: 'https://www.cityoflancasterca.org/our-city/building-safety',
+    deptPhone: '(661) 723-6075', notes: 'Standard CA exemption.'
+  },
+  'palmdale,ca': {
+    name: 'Palmdale', state: 'CA', permitThreshold: 120, setback: 5, maxHeight: 12,
+    buildingDept: 'Palmdale Development Services', deptUrl: 'https://www.cityofpalmdale.org/217/Development-Services',
+    deptPhone: '(661) 267-5200', notes: 'Follows state code.'
+  },
+  'salinas,ca': {
+    name: 'Salinas', state: 'CA', permitThreshold: 120, setback: 5, maxHeight: 12,
+    buildingDept: 'Salinas Community Development', deptUrl: 'https://www.cityofsalinas.org/our-city-services/community-development',
+    deptPhone: '(831) 758-7251', notes: 'CA standard applies.'
+  },
+  'hayward,ca': {
+    name: 'Hayward', state: 'CA', permitThreshold: 120, setback: 5, maxHeight: 12,
+    buildingDept: 'Hayward Development Services', deptUrl: 'https://www.hayward-ca.gov/departments/development-services',
+    deptPhone: '(510) 583-4200', notes: '120 sq ft exemption.'
+  },
+  'pomona,ca': {
+    name: 'Pomona', state: 'CA', permitThreshold: 120, setback: 5, maxHeight: 12,
+    buildingDept: 'Pomona Development Services', deptUrl: 'https://www.pomonaca.gov/department/development-services',
+    deptPhone: '(909) 620-2191', notes: 'State code exemption.'
+  },
+  'escondido,ca': {
+    name: 'Escondido', state: 'CA', permitThreshold: 120, setback: 5, maxHeight: 12,
+    buildingDept: 'Escondido Community Development', deptUrl: 'https://www.escondido.org/community-development.aspx',
+    deptPhone: '(760) 839-4671', notes: 'Follows CA Building Code.'
+  },
+  'torrance,ca': {
+    name: 'Torrance', state: 'CA', permitThreshold: 120, setback: 5, maxHeight: 12,
+    buildingDept: 'Torrance Community Development', deptUrl: 'https://www.torranceca.gov/our-city/community-development',
+    deptPhone: '(310) 618-5970', notes: 'Standard 120 sq ft exemption.'
+  },
+  'sunnyvale,ca': {
+    name: 'Sunnyvale', state: 'CA', permitThreshold: 120, setback: 5, maxHeight: 12,
+    buildingDept: 'Sunnyvale Building Division', deptUrl: 'https://sunnyvale.ca.gov/property/building.htm',
+    deptPhone: '(408) 730-7421', notes: 'CA state exemption.'
+  },
+  'orange,ca': {
+    name: 'Orange', state: 'CA', permitThreshold: 120, setback: 5, maxHeight: 12,
+    buildingDept: 'Orange Community Development', deptUrl: 'https://www.cityoforange.org/317/Community-Development',
+    deptPhone: '(714) 744-7220', notes: '120 sq ft exemption per state.'
+  },
+  'fullerton,ca': {
+    name: 'Fullerton', state: 'CA', permitThreshold: 120, setback: 5, maxHeight: 12,
+    buildingDept: 'Fullerton Community Development', deptUrl: 'https://www.cityoffullerton.com/gov/departments/dev_serv/default.asp',
+    deptPhone: '(714) 738-6590', notes: 'Follows state code.'
+  },
+  'pasadena,ca': {
+    name: 'Pasadena', state: 'CA', permitThreshold: 120, setback: 5, maxHeight: 12,
+    buildingDept: 'Pasadena Planning & Development', deptUrl: 'https://www.cityofpasadena.net/planning/',
+    deptPhone: '(626) 744-4124', notes: 'State exemption applies.'
+  },
+  'thousand oaks,ca': {
+    name: 'Thousand Oaks', state: 'CA', permitThreshold: 120, setback: 5, maxHeight: 12,
+    buildingDept: 'Thousand Oaks Building & Safety', deptUrl: 'https://www.toaks.org/departments/community-development/building-safety',
+    deptPhone: '(805) 449-2320', notes: '120 sq ft CA standard.'
+  },
+  'simi valley,ca': {
+    name: 'Simi Valley', state: 'CA', permitThreshold: 120, setback: 5, maxHeight: 12,
+    buildingDept: 'Simi Valley Planning Division', deptUrl: 'https://www.simivalley.org/departments/planning',
+    deptPhone: '(805) 583-6300', notes: 'Standard exemption.'
+  },
+  'visalia,ca': {
+    name: 'Visalia', state: 'CA', permitThreshold: 120, setback: 5, maxHeight: 12,
+    buildingDept: 'Visalia Community Development', deptUrl: 'https://www.visalia.city/departments/development-services',
+    deptPhone: '(559) 713-4540', notes: 'CA code applies.'
+  },
+  'roseville,ca': {
+    name: 'Roseville', state: 'CA', permitThreshold: 120, setback: 5, maxHeight: 12,
+    buildingDept: 'Roseville Development Services', deptUrl: 'https://www.roseville.ca.us/government/departments/development_services',
+    deptPhone: '(916) 774-5277', notes: 'State exemption.'
+  },
+  'concord,ca': {
+    name: 'Concord', state: 'CA', permitThreshold: 120, setback: 5, maxHeight: 12,
+    buildingDept: 'Concord Planning Division', deptUrl: 'https://www.cityofconcord.org/518/Planning-Division',
+    deptPhone: '(925) 671-3152', notes: '120 sq ft exemption.'
+  },
+  'santa clara,ca': {
+    name: 'Santa Clara', state: 'CA', permitThreshold: 120, setback: 5, maxHeight: 12,
+    buildingDept: 'Santa Clara Planning Division', deptUrl: 'https://www.santaclaraca.gov/our-city/departments-z/community-development',
+    deptPhone: '(408) 615-2450', notes: 'Standard CA code.'
+  },
+  'vallejo,ca': {
+    name: 'Vallejo', state: 'CA', permitThreshold: 120, setback: 5, maxHeight: 12,
+    buildingDept: 'Vallejo Planning Division', deptUrl: 'https://www.cityofvallejo.net/city_hall/departments___divisions/planning',
+    deptPhone: '(707) 648-4326', notes: 'Follows state exemption.'
+  },
+  'berkeley,ca': {
+    name: 'Berkeley', state: 'CA', permitThreshold: 120, setback: 5, maxHeight: 12,
+    buildingDept: 'Berkeley Building & Safety', deptUrl: 'https://berkeleyca.gov/construction-development/permits-inspections-and-assessments/building-permits-and-inspections',
+    deptPhone: '(510) 981-7440', notes: 'CA state code.'
+  },
+  'fairfield,ca': {
+    name: 'Fairfield', state: 'CA', permitThreshold: 120, setback: 5, maxHeight: 12,
+    buildingDept: 'Fairfield Community Development', deptUrl: 'https://www.fairfield.ca.gov/gov/depts/cd/default.asp',
+    deptPhone: '(707) 428-7461', notes: '120 sq ft exemption.'
+  },
+  'carlsbad,ca': {
+    name: 'Carlsbad', state: 'CA', permitThreshold: 120, setback: 5, maxHeight: 12,
+    buildingDept: 'Carlsbad Planning Division', deptUrl: 'https://www.carlsbadca.gov/departments/planning',
+    deptPhone: '(760) 602-2710', notes: 'State exemption applies.'
+  },
+  'antioch,ca': {
+    name: 'Antioch', state: 'CA', permitThreshold: 120, setback: 5, maxHeight: 12,
+    buildingDept: 'Antioch Community Development', deptUrl: 'https://www.antiochca.gov/government/community-development/',
+    deptPhone: '(925) 779-6159', notes: 'CA standard.'
+  },
+  'richmond,ca': {
+    name: 'Richmond', state: 'CA', permitThreshold: 120, setback: 5, maxHeight: 12,
+    buildingDept: 'Richmond Planning & Building', deptUrl: 'https://www.ci.richmond.ca.us/352/Planning-Building-Services',
+    deptPhone: '(510) 620-6706', notes: '120 sq ft exemption.'
+  },
+  'norwalk,ca': {
+    name: 'Norwalk', state: 'CA', permitThreshold: 120, setback: 5, maxHeight: 12,
+    buildingDept: 'Norwalk Planning Division', deptUrl: 'https://www.norwalk.org/departments/planning',
+    deptPhone: '(562) 929-5744', notes: 'Follows state code.'
+  },
+  'downey,ca': {
+    name: 'Downey', state: 'CA', permitThreshold: 120, setback: 5, maxHeight: 12,
+    buildingDept: 'Downey Community Development', deptUrl: 'https://www.downeyca.org/government/community-development',
+    deptPhone: '(562) 904-7154', notes: 'Standard exemption.'
+  },
+  'inglewood,ca': {
+    name: 'Inglewood', state: 'CA', permitThreshold: 120, setback: 5, maxHeight: 12,
+    buildingDept: 'Inglewood Building & Safety', deptUrl: 'https://www.cityofinglewood.org/247/Building-Safety',
+    deptPhone: '(310) 412-5333', notes: 'CA state code.'
+  },
+  'west covina,ca': {
+    name: 'West Covina', state: 'CA', permitThreshold: 120, setback: 5, maxHeight: 12,
+    buildingDept: 'West Covina Building Division', deptUrl: 'https://www.westcovina.org/departments/community-development/building-division',
+    deptPhone: '(626) 939-8430', notes: '120 sq ft exemption.'
+  },
+  'murrieta,ca': {
+    name: 'Murrieta', state: 'CA', permitThreshold: 120, setback: 5, maxHeight: 12,
+    buildingDept: 'Murrieta Community Development', deptUrl: 'https://www.murrietaca.gov/358/Community-Development',
+    deptPhone: '(951) 304-7250', notes: 'State exemption.'
+  },
+  'el monte,ca': {
+    name: 'El Monte', state: 'CA', permitThreshold: 120, setback: 5, maxHeight: 12,
+    buildingDept: 'El Monte Building & Safety', deptUrl: 'https://www.elmonteca.gov/180/Building-Safety',
+    deptPhone: '(626) 580-2044', notes: 'CA code applies.'
+  },
+  'daly city,ca': {
+    name: 'Daly City', state: 'CA', permitThreshold: 120, setback: 5, maxHeight: 12,
+    buildingDept: 'Daly City Planning Division', deptUrl: 'https://www.dalycity.org/153/Planning-Division',
+    deptPhone: '(650) 991-8025', notes: 'Standard 120 sq ft.'
+  },
+  'temecula,ca': {
+    name: 'Temecula', state: 'CA', permitThreshold: 120, setback: 5, maxHeight: 12,
+    buildingDept: 'Temecula Community Development', deptUrl: 'https://www.temeculaca.gov/154/Community-Development',
+    deptPhone: '(951) 694-6444', notes: 'Follows state code.'
+  },
+  'santa monica,ca': {
+    name: 'Santa Monica', state: 'CA', permitThreshold: 120, setback: 5, maxHeight: 12,
+    buildingDept: 'Santa Monica Planning Division', deptUrl: 'https://www.santamonica.gov/planning',
+    deptPhone: '(310) 458-8341', notes: 'CA exemption applies.'
+  },
+  'carson,ca': {
+    name: 'Carson', state: 'CA', permitThreshold: 120, setback: 5, maxHeight: 12,
+    buildingDept: 'Carson Community Development', deptUrl: 'https://ci.carson.ca.us/Departments/Community-Development',
+    deptPhone: '(310) 952-1761', notes: '120 sq ft standard.'
+  },
+  'el cajon,ca': {
+    name: 'El Cajon', state: 'CA', permitThreshold: 120, setback: 5, maxHeight: 12,
+    buildingDept: 'El Cajon Development Services', deptUrl: 'https://www.cityofelcajon.us/departments/community-development/development-services',
+    deptPhone: '(619) 441-1752', notes: 'State exemption.'
+  },
+  'rialto,ca': {
+    name: 'Rialto', state: 'CA', permitThreshold: 120, setback: 5, maxHeight: 12,
+    buildingDept: 'Rialto Community Development', deptUrl: 'https://www.rialtoca.gov/departments/community-development',
+    deptPhone: '(909) 820-2519', notes: 'CA code.'
+  },
+  'san mateo,ca': {
+    name: 'San Mateo', state: 'CA', permitThreshold: 120, setback: 5, maxHeight: 12,
+    buildingDept: 'San Mateo Building Division', deptUrl: 'https://www.cityofsanmateo.org/1624/Building-Division',
+    deptPhone: '(650) 522-7300', notes: '120 sq ft exemption.'
+  },
+  'santa barbara,ca': {
+    name: 'Santa Barbara', state: 'CA', permitThreshold: 120, setback: 5, maxHeight: 12,
+    buildingDept: 'Santa Barbara Building Division', deptUrl: 'https://www.santabarbaraca.gov/services/building/default.asp',
+    deptPhone: '(805) 564-5470', notes: 'Standard CA exemption.'
+  },
+  'burbank,ca': {
+    name: 'Burbank', state: 'CA', permitThreshold: 120, setback: 5, maxHeight: 12,
+    buildingDept: 'Burbank Community Development', deptUrl: 'https://www.burbankca.gov/departments/community-development',
+    deptPhone: '(818) 238-5280', notes: 'Follows state code.'
+  },
+  'redding,ca': {
+    name: 'Redding', state: 'CA', permitThreshold: 120, setback: 5, maxHeight: 12,
+    buildingDept: 'Redding Development Services', deptUrl: 'https://www.cityofredding.org/departments/development-services',
+    deptPhone: '(530) 225-4060', notes: 'CA exemption.'
+  },
+  'chico,ca': {
+    name: 'Chico', state: 'CA', permitThreshold: 120, setback: 5, maxHeight: 12,
+    buildingDept: 'Chico Development Services', deptUrl: 'https://chico.ca.us/development-services-department',
+    deptPhone: '(530) 879-6800', notes: '120 sq ft standard.'
+  },
+  'san marcos,ca': {
+    name: 'San Marcos', state: 'CA', permitThreshold: 120, setback: 5, maxHeight: 12,
+    buildingDept: 'San Marcos Development Services', deptUrl: 'https://www.san-marcos.net/departments/development-services',
+    deptPhone: '(760) 744-1050', notes: 'State code applies.'
+  },
+  'vacaville,ca': {
+    name: 'Vacaville', state: 'CA', permitThreshold: 120, setback: 5, maxHeight: 12,
+    buildingDept: 'Vacaville Building Division', deptUrl: 'https://www.cityofvacaville.com/departments/building',
+    deptPhone: '(707) 449-5656', notes: 'CA exemption.'
+  },
+  'manteca,ca': {
+    name: 'Manteca', state: 'CA', permitThreshold: 120, setback: 5, maxHeight: 12,
+    buildingDept: 'Manteca Community Development', deptUrl: 'https://www.ci.manteca.ca.us/CD/',
+    deptPhone: '(209) 456-8650', notes: '120 sq ft exemption.'
+  },
+  'redondo beach,ca': {
+    name: 'Redondo Beach', state: 'CA', permitThreshold: 120, setback: 5, maxHeight: 12,
+    buildingDept: 'Redondo Beach Community Development', deptUrl: 'https://www.redondo.org/depts/planning/',
+    deptPhone: '(310) 318-0656', notes: 'Standard CA code.'
+  },
+
+  // WASHINGTON STATE - COMPREHENSIVE COVERAGE
+  'seattle,wa': {
+    name: 'Seattle', state: 'WA', permitThreshold: 200, setback: 5, maxHeight: 12,
+    buildingDept: 'Seattle Dept of Construction & Inspections', deptUrl: 'https://www.seattle.gov/sdci',
+    deptPhone: '(206) 684-8600', notes: 'Sheds under 200 sq ft may be permit-exempt if meeting all setback and height requirements.'
+  },
+  'spokane,wa': {
+    name: 'Spokane', state: 'WA', permitThreshold: 200, setback: 5, maxHeight: 12,
+    buildingDept: 'Spokane Building Department', deptUrl: 'https://my.spokanecity.org/permits/',
+    deptPhone: '(509) 625-6300', notes: 'Follows WA state code - 200 sq ft exemption.'
+  },
+  'tacoma,wa': {
+    name: 'Tacoma', state: 'WA', permitThreshold: 200, setback: 5, maxHeight: 10,
+    buildingDept: 'Tacoma Planning & Development Services', deptUrl: 'https://www.tacomapermits.org',
+    deptPhone: '(253) 591-5030', notes: 'No permit for sheds ≤200 sq ft. Must meet land use setback requirements.'
+  },
+  'vancouver,wa': {
+    name: 'Vancouver', state: 'WA', permitThreshold: 200, setback: 5, maxHeight: 12,
+    buildingDept: 'Vancouver Community & Economic Development', deptUrl: 'https://www.cityofvancouver.us/ced',
+    deptPhone: '(360) 487-7800', notes: 'Standard 200 sq ft exemption per WA code.'
+  },
+  'bellevue,wa': {
+    name: 'Bellevue', state: 'WA', permitThreshold: 200, setback: 5, maxHeight: 15,
+    buildingDept: 'Bellevue Development Services', deptUrl: 'https://development.bellevuewa.gov',
+    deptPhone: '(425) 452-6800', notes: 'Permit only required if ≥200 sq ft. Must be 10 ft from street/easement, 5 ft from side/rear lines.'
+  },
+  'kent,wa': {
+    name: 'Kent', state: 'WA', permitThreshold: 200, setback: 5, maxHeight: 12,
+    buildingDept: 'Kent Community Development', deptUrl: 'https://www.kentwa.gov/government/community-development',
+    deptPhone: '(253) 856-5454', notes: 'Follows state 200 sq ft exemption.'
+  },
+  'everett,wa': {
+    name: 'Everett', state: 'WA', permitThreshold: 200, setback: 5, maxHeight: 12,
+    buildingDept: 'Everett Planning & Community Development', deptUrl: 'https://everettwa.gov/180/Planning-Community-Development',
+    deptPhone: '(425) 257-8731', notes: 'No permit if floor area <200 sq ft for residential use.'
+  },
+  'renton,wa': {
+    name: 'Renton', state: 'WA', permitThreshold: 200, setback: 5, maxHeight: 12,
+    buildingDept: 'Renton Community & Economic Development', deptUrl: 'https://rentonwa.gov/city_hall/community_economic_development',
+    deptPhone: '(425) 430-7200', notes: 'Standard WA exemption - 200 sq ft.'
+  },
+  'spokane valley,wa': {
+    name: 'Spokane Valley', state: 'WA', permitThreshold: 200, setback: 5, maxHeight: 12,
+    buildingDept: 'Spokane Valley Building Dept', deptUrl: 'https://www.spokanevalley.org/our-government/departments/building-planning',
+    deptPhone: '(509) 720-5000', notes: 'Follows WA state code.'
+  },
+  'federal way,wa': {
+    name: 'Federal Way', state: 'WA', permitThreshold: 200, setback: 5, maxHeight: 12,
+    buildingDept: 'Federal Way Community Development', deptUrl: 'https://www.federalwaywa.gov/government/departments/community-development',
+    deptPhone: '(253) 835-7000', notes: 'Sheds must be detached, freestanding, under 200 sq ft, out of setbacks (usually 5 ft back/sides).'
+  },
+  'yakima,wa': {
+    name: 'Yakima', state: 'WA', permitThreshold: 200, setback: 5, maxHeight: 12,
+    buildingDept: 'Yakima Development Services', deptUrl: 'https://www.yakimawa.gov/services/planning-development-services/',
+    deptPhone: '(509) 576-6606', notes: '200 sq ft threshold follows state code.'
+  },
+  'kirkland,wa': {
+    name: 'Kirkland', state: 'WA', permitThreshold: 200, setback: 5, maxHeight: 12,
+    buildingDept: 'Kirkland Planning & Building', deptUrl: 'https://www.kirklandwa.gov/Government/Departments/Planning-Building',
+    deptPhone: '(425) 587-3600', notes: 'Standard exemption applies.'
+  },
+  'bellingham,wa': {
+    name: 'Bellingham', state: 'WA', permitThreshold: 200, setback: 5, maxHeight: 12,
+    buildingDept: 'Bellingham Planning & Community Development', deptUrl: 'https://cob.org/services/planning',
+    deptPhone: '(360) 778-8300', notes: 'WA state exemption - 200 sq ft.'
+  },
+  'kennewick,wa': {
+    name: 'Kennewick', state: 'WA', permitThreshold: 200, setback: 5, maxHeight: 12,
+    buildingDept: 'Kennewick Community Development', deptUrl: 'https://www.go2kennewick.com/325/Community-Development',
+    deptPhone: '(509) 585-4254', notes: 'Follows state code.'
+  },
+  'auburn,wa': {
+    name: 'Auburn', state: 'WA', permitThreshold: 200, setback: 5, maxHeight: 12,
+    buildingDept: 'Auburn Community Development', deptUrl: 'https://www.auburnwa.gov/city_hall/departments/comm_dev',
+    deptPhone: '(253) 931-3010', notes: '200 sq ft standard.'
+  },
+  'pasco,wa': {
+    name: 'Pasco', state: 'WA', permitThreshold: 200, setback: 5, maxHeight: 12,
+    buildingDept: 'Pasco Community & Economic Development', deptUrl: 'https://www.pasco-wa.gov/340/Community-Economic-Development',
+    deptPhone: '(509) 545-3441', notes: 'State exemption applies.'
+  },
+  'marysville,wa': {
+    name: 'Marysville', state: 'WA', permitThreshold: 200, setback: 5, maxHeight: 12,
+    buildingDept: 'Marysville Community Development', deptUrl: 'https://marysvillewa.gov/231/Community-Development',
+    deptPhone: '(360) 363-8100', notes: 'WA code - 200 sq ft.'
+  },
+  'lakewood,wa': {
+    name: 'Lakewood', state: 'WA', permitThreshold: 200, setback: 5, maxHeight: 12,
+    buildingDept: 'Lakewood Community & Economic Development', deptUrl: 'https://cityoflakewood.us/community-economic-development/',
+    deptPhone: '(253) 589-2489', notes: 'Standard exemption.'
+  },
+  'redmond,wa': {
+    name: 'Redmond', state: 'WA', permitThreshold: 200, setback: 5, maxHeight: 12,
+    buildingDept: 'Redmond Planning & Community Development', deptUrl: 'https://www.redmond.gov/189/Planning-Community-Development',
+    deptPhone: '(425) 556-2470', notes: 'Follows state code.'
+  },
+  'shoreline,wa': {
+    name: 'Shoreline', state: 'WA', permitThreshold: 200, setback: 5, maxHeight: 12,
+    buildingDept: 'Shoreline Planning & Community Development', deptUrl: 'https://www.shorelinewa.gov/government/departments/planning-community-development',
+    deptPhone: '(206) 801-2500', notes: '200 sq ft exemption.'
+  },
+  'richland,wa': {
+    name: 'Richland', state: 'WA', permitThreshold: 200, setback: 5, maxHeight: 12,
+    buildingDept: 'Richland Planning Division', deptUrl: 'https://www.ci.richland.wa.us/departments/community-development',
+    deptPhone: '(509) 942-7468', notes: 'WA standard applies.'
+  },
+  'sammamish,wa': {
+    name: 'Sammamish', state: 'WA', permitThreshold: 200, setback: 5, maxHeight: 12,
+    buildingDept: 'Sammamish Community Development', deptUrl: 'https://www.sammamish.us/government/departments/community-development/',
+    deptPhone: '(425) 295-0500', notes: 'State exemption.'
+  },
+  'burien,wa': {
+    name: 'Burien', state: 'WA', permitThreshold: 200, setback: 5, maxHeight: 12,
+    buildingDept: 'Burien Community Development', deptUrl: 'https://www.burienwa.gov/departments/community-development',
+    deptPhone: '(206) 248-5532', notes: '200 sq ft standard.'
+  },
+  'olympia,wa': {
+    name: 'Olympia', state: 'WA', permitThreshold: 200, setback: 5, maxHeight: 12,
+    buildingDept: 'Olympia Community Planning & Development', deptUrl: 'https://olympiawa.gov/community/community_planning___development/index.php',
+    deptPhone: '(360) 753-8314', notes: 'Follows WA code.'
+  },
+  'lacey,wa': {
+    name: 'Lacey', state: 'WA', permitThreshold: 200, setback: 5, maxHeight: 12,
+    buildingDept: 'Lacey Community Development', deptUrl: 'https://www.ci.lacey.wa.us/city-government/departments/community-development',
+    deptPhone: '(360) 491-3214', notes: 'State exemption applies.'
+  },
+  'edmonds,wa': {
+    name: 'Edmonds', state: 'WA', permitThreshold: 200, setback: 5, maxHeight: 12,
+    buildingDept: 'Edmonds Development Services', deptUrl: 'https://www.edmondswa.gov/city-services/departments-divisions/development-services.html',
+    deptPhone: '(425) 771-0220', notes: '200 sq ft exemption.'
+  },
+  'bremerton,wa': {
+    name: 'Bremerton', state: 'WA', permitThreshold: 200, setback: 5, maxHeight: 12,
+    buildingDept: 'Bremerton Community Development', deptUrl: 'https://www.bremertonwa.gov/153/Community-Development',
+    deptPhone: '(360) 473-5845', notes: 'WA standard.'
+  },
+  'bothell,wa': {
+    name: 'Bothell', state: 'WA', permitThreshold: 200, setback: 5, maxHeight: 12,
+    buildingDept: 'Bothell Development Services', deptUrl: 'https://www.bothellwa.gov/465/Development-Services',
+    deptPhone: '(425) 806-6100', notes: 'Follows state code.'
+  },
+  'puyallup,wa': {
+    name: 'Puyallup', state: 'WA', permitThreshold: 200, setback: 5, maxHeight: 12,
+    buildingDept: 'Puyallup Development Services', deptUrl: 'https://www.cityofpuyallup.org/261/Development-Services',
+    deptPhone: '(253) 864-4165', notes: '200 sq ft exemption.'
+  },
+  'pullman,wa': {
+    name: 'Pullman', state: 'WA', permitThreshold: 200, setback: 5, maxHeight: 12,
+    buildingDept: 'Pullman Planning Department', deptUrl: 'https://www.pullman-wa.gov/government/departments/planning',
+    deptPhone: '(509) 338-3213', notes: 'State exemption.'
+  },
+  
+  // OTHER MAJOR US CITIES
+  'chicago,il': {
+    name: 'Chicago', state: 'IL', permitThreshold: 200, setback: 5, maxHeight: 12,
+    buildingDept: 'Chicago Dept of Buildings', deptUrl: 'https://www.chicago.gov/city/en/depts/bldgs.html',
+    deptPhone: '(312) 744-3449', notes: 'Typically follows IL Building Code - 200 sq ft exemption for accessory structures.'
+  },
+  'houston,tx': {
+    name: 'Houston', state: 'TX', permitThreshold: 200, setback: 5, maxHeight: 15,
+    buildingDept: 'Houston Development & Permitting Center', deptUrl: 'https://www.houstonpermittingcenter.org',
+    deptPhone: '(832) 394-8811', notes: 'Generally 200 sq ft threshold. Contact for specific requirements.'
+  },
+  'phoenix,az': {
+    name: 'Phoenix', state: 'AZ', permitThreshold: 200, setback: 5, maxHeight: 15,
+    buildingDept: 'Phoenix Planning & Development', deptUrl: 'https://www.phoenix.gov/pdd',
+    deptPhone: '(602) 262-7811', notes: 'Sheds under 200 sq ft typically exempt from building permits.'
+  },
+  'philadelphia,pa': {
+    name: 'Philadelphia', state: 'PA', permitThreshold: 144, setback: 5, maxHeight: 12,
+    buildingDept: 'Philadelphia Dept of Licenses & Inspections', deptUrl: 'https://www.phila.gov/departments/department-of-licenses-and-inspections/',
+    deptPhone: '(215) 686-2490', notes: 'Check with L&I for shed permit requirements.'
+  },
+  'san antonio,tx': {
+    name: 'San Antonio', state: 'TX', permitThreshold: 200, setback: 5, maxHeight: 15,
+    buildingDept: 'San Antonio Development Services', deptUrl: 'https://www.sanantonio.gov/DSD',
+    deptPhone: '(210) 207-1111', notes: 'Typically 200 sq ft exemption. Verify with department.'
+  },
+  'dallas,tx': {
+    name: 'Dallas', state: 'TX', permitThreshold: 200, setback: 5, maxHeight: 15,
+    buildingDept: 'Dallas Sustainable Development & Construction', deptUrl: 'https://dallascityhall.com/departments/sustainabledevelopment/',
+    deptPhone: '(214) 948-4480', notes: 'Generally 200 sq ft threshold for accessory structures.'
+  },
+  'austin,tx': {
+    name: 'Austin', state: 'TX', permitThreshold: 200, setback: 5, maxHeight: 15,
+    buildingDept: 'Austin Development Services', deptUrl: 'https://www.austintexas.gov/department/development-services',
+    deptPhone: '(512) 978-4000', notes: 'Detached accessory structures under 200 sq ft typically permit-exempt.'
+  },
+  'jacksonville,fl': {
+    name: 'Jacksonville', state: 'FL', permitThreshold: 120, setback: 5, maxHeight: 12,
+    buildingDept: 'Jacksonville Building Inspection', deptUrl: 'https://www.coj.net/departments/planning-and-development/building-inspection',
+    deptPhone: '(904) 255-7900', notes: 'Florida typically requires permits for most sheds. Contact department.'
+  },
+  'fort worth,tx': {
+    name: 'Fort Worth', state: 'TX', permitThreshold: 200, setback: 5, maxHeight: 15,
+    buildingDept: 'Fort Worth Planning & Development', deptUrl: 'https://www.fortworthtexas.gov/departments/dpd',
+    deptPhone: '(817) 392-7200', notes: 'Standard TX exemption - 200 sq ft.'
+  },
+  'columbus,oh': {
+    name: 'Columbus', state: 'OH', permitThreshold: 200, setback: 5, maxHeight: 12,
+    buildingDept: 'Columbus Building Services', deptUrl: 'https://www.columbus.gov/buildingservices/',
+    deptPhone: '(614) 645-8522', notes: 'Accessory structures under 200 sq ft typically exempt.'
+  },
+  'charlotte,nc': {
+    name: 'Charlotte', state: 'NC', permitThreshold: 200, setback: 5, maxHeight: 12,
+    buildingDept: 'Charlotte Code Enforcement', deptUrl: 'https://charlottenc.gov/CodeEnforcement',
+    deptPhone: '(704) 336-6500', notes: 'Generally 200 sq ft exemption. Verify locally.'
+  },
+  'indianapolis,in': {
+    name: 'Indianapolis', state: 'IN', permitThreshold: 200, setback: 5, maxHeight: 12,
+    buildingDept: 'Indy Dept of Business & Neighborhood Services', deptUrl: 'https://www.indy.gov/activity/building-permits-and-inspections',
+    deptPhone: '(317) 327-4622', notes: 'Typically 200 sq ft threshold.'
+  },
+  'denver,co': {
+    name: 'Denver', state: 'CO', permitThreshold: 200, setback: 5, maxHeight: 12,
+    buildingDept: 'Denver Community Planning & Development', deptUrl: 'https://www.denvergov.org/Government/Agencies-Departments-Offices/Agencies-Departments-Offices-Directory/Community-Planning-and-Development',
+    deptPhone: '(720) 865-2500', notes: 'Check for current shed permit requirements.'
+  },
+  'boston,ma': {
+    name: 'Boston', state: 'MA', permitThreshold: 120, setback: 5, maxHeight: 10,
+    buildingDept: 'Boston Inspectional Services', deptUrl: 'https://www.boston.gov/departments/inspectional-services',
+    deptPhone: '(617) 635-5300', notes: 'Contact for specific shed permit requirements.'
+  },
+  'el paso,tx': {
+    name: 'El Paso', state: 'TX', permitThreshold: 200, setback: 5, maxHeight: 15,
+    buildingDept: 'El Paso Planning & Inspections', deptUrl: 'https://www.elpasotexas.gov/planning',
+    deptPhone: '(915) 212-0065', notes: 'Standard TX exemption applies.'
+  },
+  'nashville,tn': {
+    name: 'Nashville-Davidson', state: 'TN', permitThreshold: 200, setback: 5, maxHeight: 12,
+    buildingDept: 'Metro Codes Administration', deptUrl: 'https://www.nashville.gov/departments/codes',
+    deptPhone: '(615) 862-6590', notes: 'Typically 200 sq ft exemption.'
+  },
+  'detroit,mi': {
+    name: 'Detroit', state: 'MI', permitThreshold: 200, setback: 5, maxHeight: 12,
+    buildingDept: 'Detroit Buildings, Safety Engineering & Environmental', deptUrl: 'https://detroitmi.gov/departments/buildings-safety-engineering-and-environmental-department',
+    deptPhone: '(313) 628-2451', notes: 'MI state requires permit for sheds over 200 sq ft.'
+  },
+  'memphis,tn': {
+    name: 'Memphis', state: 'TN', permitThreshold: 200, setback: 5, maxHeight: 12,
+    buildingDept: 'Memphis Office of Construction Code Enforcement', deptUrl: 'https://www.memphistn.gov/government/code-enforcement/',
+    deptPhone: '(901) 636-6200', notes: 'Generally 200 sq ft exemption.'
+  },
+  'portland,or': {
+    name: 'Portland', state: 'OR', permitThreshold: 200, setback: 5, maxHeight: 15,
+    buildingDept: 'Portland Bureau of Development Services', deptUrl: 'https://www.portland.gov/bds',
+    deptPhone: '(503) 823-7300', notes: 'Sheds under 200 sq ft typically exempt per OR code.'
+  },
+  'oklahoma city,ok': {
+    name: 'Oklahoma City', state: 'OK', permitThreshold: 200, setback: 5, maxHeight: 12,
+    buildingDept: 'OKC Planning', deptUrl: 'https://www.okc.gov/departments/planning',
+    deptPhone: '(405) 297-2536', notes: 'Check for local shed requirements.'
+  },
+  'las vegas,nv': {
+    name: 'Las Vegas', state: 'NV', permitThreshold: 120, setback: 5, maxHeight: 12,
+    buildingDept: 'Las Vegas Building & Safety', deptUrl: 'https://www.lasvegasnevada.gov/Residents/Building-Permits',
+    deptPhone: '(702) 229-6211', notes: 'Typically 120 sq ft threshold in Clark County.'
+  },
+  'louisville,ky': {
+    name: 'Louisville', state: 'KY', permitThreshold: 200, setback: 5, maxHeight: 12,
+    buildingDept: 'Louisville Metro Develop Louisville', deptUrl: 'https://louisvilleky.gov/government/develop-louisville',
+    deptPhone: '(502) 574-3100', notes: 'Generally 200 sq ft exemption.'
+  },
+  'baltimore,md': {
+    name: 'Baltimore', state: 'MD', permitThreshold: 150, setback: 5, maxHeight: 12,
+    buildingDept: 'Baltimore Dept of Housing & Community Development', deptUrl: 'https://dhcd.baltimorecity.gov/',
+    deptPhone: '(410) 396-3835', notes: 'Contact for specific requirements.'
+  },
+  'milwaukee,wi': {
+    name: 'Milwaukee', state: 'WI', permitThreshold: 200, setback: 5, maxHeight: 12,
+    buildingDept: 'Milwaukee Dept of Neighborhood Services', deptUrl: 'https://city.milwaukee.gov/DNS',
+    deptPhone: '(414) 286-2268', notes: 'Typically follows state code.'
+  },
+  'albuquerque,nm': {
+    name: 'Albuquerque', state: 'NM', permitThreshold: 200, setback: 5, maxHeight: 15,
+    buildingDept: 'Albuquerque Planning', deptUrl: 'https://www.cabq.gov/planning',
+    deptPhone: '(505) 924-3860', notes: 'Check for local shed permit requirements.'
+  },
+  'tucson,az': {
+    name: 'Tucson', state: 'AZ', permitThreshold: 200, setback: 5, maxHeight: 15,
+    buildingDept: 'Tucson Planning & Development Services', deptUrl: 'https://www.tucsonaz.gov/pdsd',
+    deptPhone: '(520) 791-5550', notes: 'Typically 200 sq ft exemption.'
+  },
+  'mesa,az': {
+    name: 'Mesa', state: 'AZ', permitThreshold: 200, setback: 5, maxHeight: 15,
+    buildingDept: 'Mesa Development & Sustainability', deptUrl: 'https://www.mesaaz.gov/business/development-sustainability',
+    deptPhone: '(480) 644-2351', notes: 'Standard AZ exemption applies.'
+  },
+  'atlanta,ga': {
+    name: 'Atlanta', state: 'GA', permitThreshold: 200, setback: 5, maxHeight: 12,
+    buildingDept: 'Atlanta Dept of City Planning', deptUrl: 'https://www.atlantaga.gov/government/departments/city-planning',
+    deptPhone: '(404) 330-6145', notes: 'GA typically requires permit for sheds 200+ sq ft.'
+  },
+  'colorado springs,co': {
+    name: 'Colorado Springs', state: 'CO', permitThreshold: 200, setback: 5, maxHeight: 12,
+    buildingDept: 'Colorado Springs Planning & Development', deptUrl: 'https://coloradosprings.gov/planning-development',
+    deptPhone: '(719) 385-5905', notes: 'Generally 200 sq ft exemption.'
+  },
+  'raleigh,nc': {
+    name: 'Raleigh', state: 'NC', permitThreshold: 200, setback: 5, maxHeight: 12,
+    buildingDept: 'Raleigh Development Services', deptUrl: 'https://raleighnc.gov/services/zoning-planning-and-development',
+    deptPhone: '(919) 996-2626', notes: 'Standard NC exemption.'
+  },
+  'omaha,ne': {
+    name: 'Omaha', state: 'NE', permitThreshold: 200, setback: 5, maxHeight: 12,
+    buildingDept: 'Omaha Planning', deptUrl: 'https://urbanplanning.cityofomaha.org/',
+    deptPhone: '(402) 444-5150', notes: 'Check for local requirements.'
+  },
+  'miami,fl': {
+    name: 'Miami', state: 'FL', permitThreshold: 100, setback: 5, maxHeight: 12,
+    buildingDept: 'Miami Building Department', deptUrl: 'https://www.miamigov.com/Services/Building',
+    deptPhone: '(305) 416-1100', notes: 'Most sheds require permits in Miami. Contact building department before installation.'
+  },
+  'virginia beach,va': {
+    name: 'Virginia Beach', state: 'VA', permitThreshold: 256, setback: 5, maxHeight: 12,
+    buildingDept: 'Virginia Beach Planning & Community Development', deptUrl: 'https://www.vbgov.com/government/departments/planning',
+    deptPhone: '(757) 385-4621', notes: 'VA allows up to 256 sq ft without permit in some cases.'
+  },
+  'oakland,ca': {
+    name: 'Oakland', state: 'CA', permitThreshold: 120, setback: 5, maxHeight: 12,
+    buildingDept: 'Oakland Planning & Building', deptUrl: 'https://www.oaklandca.gov/departments/planning-and-building',
+    deptPhone: '(510) 238-3381', notes: 'Standard CA exemption - under 120 sq ft.'
+  },
+  'minneapolis,mn': {
+    name: 'Minneapolis', state: 'MN', permitThreshold: 200, setback: 5, maxHeight: 12,
+    buildingDept: 'Minneapolis Community Planning & Economic Development', deptUrl: 'https://www.minneapolismn.gov/government/departments/cped/',
+    deptPhone: '(612) 673-2590', notes: 'Generally 200 sq ft exemption.'
+  },
+  'tulsa,ok': {
+    name: 'Tulsa', state: 'OK', permitThreshold: 200, setback: 5, maxHeight: 12,
+    buildingDept: 'Tulsa Development Services', deptUrl: 'https://www.cityoftulsa.org/government/departments/development-services/',
+    deptPhone: '(918) 596-9447', notes: 'Standard OK exemption.'
+  },
+  'tampa,fl': {
+    name: 'Tampa', state: 'FL', permitThreshold: 120, setback: 5, maxHeight: 12,
+    buildingDept: 'Tampa Building & Zoning', deptUrl: 'https://www.tampa.gov/building-and-zoning',
+    deptPhone: '(813) 274-3100', notes: 'Most sheds require permits in FL.'
+  },
+  'arlington,tx': {
+    name: 'Arlington', state: 'TX', permitThreshold: 200, setback: 5, maxHeight: 15,
+    buildingDept: 'Arlington Planning & Development Services', deptUrl: 'https://www.arlingtontx.gov/city_hall/departments/planning_development_services',
+    deptPhone: '(817) 459-6100', notes: 'TX standard - 200 sq ft exemption.'
+  },
+  'new orleans,la': {
+    name: 'New Orleans', state: 'LA', permitThreshold: 200, setback: 5, maxHeight: 12,
+    buildingDept: 'New Orleans Safety & Permits', deptUrl: 'https://nola.gov/safety-and-permits/',
+    deptPhone: '(504) 658-7200', notes: 'Check for local requirements.'
+  },
+  'wichita,ks': {
+    name: 'Wichita', state: 'KS', permitThreshold: 200, setback: 5, maxHeight: 12,
+    buildingDept: 'Wichita Planning & Development', deptUrl: 'https://www.wichita.gov/WichitaGov/Departments/Planning/',
+    deptPhone: '(316) 268-4421', notes: 'Generally 200 sq ft exemption.'
+  },
+  'cleveland,oh': {
+    name: 'Cleveland', state: 'OH', permitThreshold: 200, setback: 5, maxHeight: 12,
+    buildingDept: 'Cleveland Building & Housing', deptUrl: 'https://www.clevelandohio.gov/building-housing',
+    deptPhone: '(216) 664-2280', notes: 'Standard OH exemption.'
+  },
+};
+
+// STATE-LEVEL FALLBACK DATA (used when city not in database)
+const STATE_DEFAULTS = {
+  // ===== UNIFORM STATEWIDE CODES (No county variation) =====
+    'CA': {
+      permitThreshold: 120, setback: 5, maxHeight: 12,
+      buildingDept: 'Local Building Department',
+      deptUrl: 'https://www.dgs.ca.gov/', 
+      deptPhone: 'Varies by jurisdiction',
+      notes: 'California has uniform 120 sq ft exemption statewide. Cities may have stricter rules. Setbacks typically 5 ft from property lines.',
+      dataSource: 'State - Uniform across CA'
+    },
+    
+    'WA': {
+      permitThreshold: 200, setback: 5, maxHeight: 12,
+      buildingDept: 'Local Building Department',
+      deptUrl: 'https://www.sbcc.wa.gov/',
+      deptPhone: 'Varies by jurisdiction',
+      notes: 'Washington has extremely uniform 200 sq ft exemption statewide. Very consistent 5 ft setbacks.',
+      dataSource: 'State - Uniform across WA'
+    },
+    
+    'OR': {
+      permitThreshold: 200, setback: 5, maxHeight: 15,
+      buildingDept: 'Local Building Department',
+      deptUrl: 'https://www.oregon.gov/bcd/',
+      deptPhone: 'Varies by jurisdiction',
+      notes: 'Oregon building code is uniform: 200 sq ft exemption statewide. Height limit 10-15 ft depending on wall vs. peak.',
+      dataSource: 'State - Uniform across OR'
+    },
+    
+    'MA': {
+      permitThreshold: 200, setback: 5, maxHeight: 12,
+      buildingDept: 'Local Building Department',
+      deptUrl: 'https://www.mass.gov/building-code',
+      deptPhone: 'Varies by jurisdiction',
+      notes: 'Massachusetts State Building Code: 200 sq ft exemption statewide. Setbacks vary by zoning district (5-20 ft).',
+      dataSource: 'State - MA Building Code'
+    },
+    
+    'MN': {
+      permitThreshold: 200, setback: 5, maxHeight: 12,
+      buildingDept: 'Local Building Department',
+      deptUrl: 'https://www.dli.mn.gov/business/construction-codes-and-licensing',
+      deptPhone: 'Varies by jurisdiction',
+      notes: 'Minnesota Residential Code: 200 sq ft exemption for one-story detached storage sheds. Must be 5 ft from property lines.',
+      dataSource: 'State - MN Code'
+    },
+    
+    'VA': {
+      permitThreshold: 256, setback: 5, maxHeight: 15,
+      buildingDept: 'Local Building Department',
+      deptUrl: 'https://www.dhcd.virginia.gov/building-and-fire-regulations',
+      deptPhone: 'Varies by jurisdiction',
+      notes: 'Virginia Uniform Statewide Building Code (VUSBC): 256 sq ft exemption. Some jurisdictions require zoning approval regardless.',
+      dataSource: 'State - VUSBC'
+    },
+    
+    'PA': {
+      permitThreshold: 200, setback: 5, maxHeight: 12,
+      buildingDept: 'Local Building Department',
+      deptUrl: 'https://www.dli.pa.gov/Businesses/Occupational-and-Professional-Licensing/Pages/Building-Code-Officials.aspx',
+      deptPhone: 'Varies by jurisdiction',
+      notes: 'Pennsylvania Uniform Construction Code (UCC): Generally 200 sq ft exemption statewide.',
+      dataSource: 'State - PA UCC'
+    },
+    
+    // ===== CONSISTENT COUNTY PATTERNS (Most counties follow standard) =====
+    'TX': {
+      permitThreshold: 200, setback: 5, maxHeight: 15,
+      buildingDept: 'County Building Department',
+      deptUrl: 'Varies by county',
+      deptPhone: 'Varies by county',
+      notes: 'Most TX counties use 200 sq ft exemption. Major counties have specific departments (see county data). Unincorporated areas often minimal regulation.',
+      dataSource: 'State - Typical TX county'
+    },
+    
+    'FL': {
+      permitThreshold: 150, setback: 5, maxHeight: 12,
+      buildingDept: 'County Building Department',
+      deptUrl: 'https://www.floridabuilding.org/',
+      deptPhone: 'Varies by county',
+      notes: 'Florida varies by county: typically 100-200 sq ft exemption. Many counties use 150 sq ft. Check specific county requirements.',
+      dataSource: 'State - Varies by FL county'
+    },
+    
+    'GA': {
+      permitThreshold: 200, setback: 5, maxHeight: 12,
+      buildingDept: 'County Building Department',
+      deptUrl: 'Varies by county',
+      deptPhone: 'Varies by county',
+      notes: 'Most GA counties use 200 sq ft exemption. Some metro counties use 120 sq ft. International Residential Code with GA amendments.',
+      dataSource: 'State - Typical GA county'
+    },
+    
+    'NC': {
+      permitThreshold: 200, setback: 5, maxHeight: 12,
+      buildingDept: 'County Building Department',
+      deptUrl: 'https://www.ncdoi.gov/osfm/engineering-and-codes/nc-building-code',
+      deptPhone: 'Varies by county',
+      notes: 'NC Building Code: Most counties use 200 sq ft exemption. State code with local amendments.',
+      dataSource: 'State - NC Building Code'
+    },
+    
+    'SC': {
+      permitThreshold: 200, setback: 5, maxHeight: 12,
+      buildingDept: 'County Building Department',
+      deptUrl: 'https://www.llr.sc.gov/bcs/',
+      deptPhone: 'Varies by county',
+      notes: 'SC Residential Code: Most counties use 200 sq ft exemption. Counties with population >97k may have different thresholds.',
+      dataSource: 'State - SC Code'
+    },
+    
+    'NY': {
+      permitThreshold: 200, setback: 5, maxHeight: 12,
+      buildingDept: 'Local Building Department',
+      deptUrl: 'https://dos.ny.gov/building-codes',
+      deptPhone: 'Varies by jurisdiction',
+      notes: 'NY State Uniform Code: 200 sq ft exemption for most jurisdictions. NYC has stricter rules (144 sq ft).',
+      dataSource: 'State - NY Uniform Code'
+    },
+    
+    'IL': {
+      permitThreshold: 200, setback: 5, maxHeight: 12,
+      buildingDept: 'County Building Department',
+      deptUrl: 'Varies by county',
+      deptPhone: 'Varies by county',
+      notes: 'Most IL counties use 200 sq ft exemption. Chicago and Cook County have specific requirements.',
+      dataSource: 'State - Typical IL county'
+    },
+    
+    'OH': {
+      permitThreshold: 200, setback: 5, maxHeight: 12,
+      buildingDept: 'County Building Department',
+      deptUrl: 'https://com.ohio.gov/divisions-and-programs/industrial-compliance',
+      deptPhone: 'Varies by county',
+      notes: 'Ohio Residential Code: Most counties use 200 sq ft exemption for detached accessory structures.',
+      dataSource: 'State - OH Residential Code'
+    },
+    
+    'MI': {
+      permitThreshold: 200, setback: 5, maxHeight: 12,
+      buildingDept: 'County Building Department',
+      deptUrl: 'https://www.michigan.gov/lara/bureau-list/bcc',
+      deptPhone: 'Varies by county',
+      notes: 'Michigan Building Code: 200 sq ft exemption statewide. Counties may have additional zoning requirements.',
+      dataSource: 'State - MI Building Code'
+    },
+    
+    'AZ': {
+      permitThreshold: 200, setback: 5, maxHeight: 12,
+      buildingDept: 'County Building Department',
+      deptUrl: 'Varies by county',
+      deptPhone: 'Varies by county',
+      notes: 'Most AZ counties use 200 sq ft exemption. International Residential Code adopted statewide.',
+      dataSource: 'State - Typical AZ county'
+    },
+    
+    'CO': {
+      permitThreshold: 200, setback: 5, maxHeight: 12,
+      buildingDept: 'County Building Department',
+      deptUrl: 'https://cdphe.colorado.gov/building-codes',
+      deptPhone: 'Varies by county',
+      notes: 'Most CO counties use 200 sq ft exemption. Local jurisdictions enforce building codes.',
+      dataSource: 'State - Typical CO county'
+    },
+    
+    'WI': {
+      permitThreshold: 200, setback: 5, maxHeight: 12,
+      buildingDept: 'County Building Department',
+      deptUrl: 'https://dsps.wi.gov/Pages/Programs/CommercialBuilding/Default.aspx',
+      deptPhone: 'Varies by county',
+      notes: 'Wisconsin Uniform Dwelling Code: 200 sq ft exemption for most counties.',
+      dataSource: 'State - WI Code'
+    },
+    
+    'NV': {
+      permitThreshold: 200, setback: 5, maxHeight: 12,
+      buildingDept: 'County Building Department',
+      deptUrl: 'Varies by county',
+      deptPhone: 'Varies by county',
+      notes: 'Most NV counties use 200 sq ft exemption. Clark County (Las Vegas) has specific requirements.',
+      dataSource: 'State - Typical NV county'
+    },
+    
+    'UT': {
+      permitThreshold: 200, setback: 5, maxHeight: 12,
+      buildingDept: 'County Building Department',
+      deptUrl: 'Varies by county',
+      deptPhone: 'Varies by county',
+      notes: 'Most UT counties use 200 sq ft exemption. International Residential Code adopted statewide.',
+      dataSource: 'State - Typical UT county'
+    },
+    
+    // ===== STATES WITH LOCAL VARIATION (County data critical) =====
+    'MD': {
+      permitThreshold: 200, setback: 5, maxHeight: 12,
+      buildingDept: 'County Building Department',
+      deptUrl: 'Varies by county',
+      deptPhone: 'Varies by county',
+      notes: 'Maryland varies significantly by county. Montgomery County: >200 sq ft requires permit. Check county-specific requirements.',
+      dataSource: 'State - Varies by MD county'
+    },
+    
+    'NJ': {
+      permitThreshold: 200, setback: 5, maxHeight: 12,
+      buildingDept: 'Municipal Building Department',
+      deptUrl: 'Varies by municipality',
+      deptPhone: 'Varies by municipality',
+      notes: 'NJ Uniform Construction Code: 200 sq ft is typical but varies by municipality. Check local requirements.',
+      dataSource: 'State - Typical NJ municipality'
+    },
+    
+    'IN': {
+      permitThreshold: 200, setback: 5, maxHeight: 12,
+      buildingDept: 'County Building Department',
+      deptUrl: 'Varies by county',
+      deptPhone: 'Varies by county',
+      notes: 'Indiana Residential Code: Most counties use 200 sq ft exemption. Check county-specific requirements.',
+      dataSource: 'State - Typical IN county'
+    },
+    
+    'TN': {
+      permitThreshold: 200, setback: 5, maxHeight: 12,
+      buildingDept: 'County Building Department',
+      deptUrl: 'Varies by county',
+      deptPhone: 'Varies by county',
+      notes: 'Tennessee varies by county. Most use 200 sq ft exemption. Major metro counties have specific departments.',
+      dataSource: 'State - Typical TN county'
+    },
+    
+    'MO': {
+      permitThreshold: 200, setback: 5, maxHeight: 12,
+      buildingDept: 'County Building Department',
+      deptUrl: 'Varies by county',
+      deptPhone: 'Varies by county',
+      notes: 'Most MO counties use 200 sq ft exemption. St. Louis and Jackson counties have specific requirements.',
+      dataSource: 'State - Typical MO county'
+    },
+    
+    'LA': {
+      permitThreshold: 200, setback: 5, maxHeight: 12,
+      buildingDept: 'Parish Building Department',
+      deptUrl: 'Varies by parish',
+      deptPhone: 'Varies by parish',
+      notes: 'Louisiana uses parishes instead of counties. Most use 200 sq ft exemption. Check parish-specific requirements.',
+      dataSource: 'State - Typical LA parish'
+    },
+    
+    'KY': {
+      permitThreshold: 200, setback: 5, maxHeight: 12,
+      buildingDept: 'County Building Department',
+      deptUrl: 'Varies by county',
+      deptPhone: 'Varies by county',
+      notes: 'Kentucky Residential Code: Most counties use 200 sq ft exemption. Jefferson and Fayette have specific departments.',
+      dataSource: 'State - Typical KY county'
+    },
+    
+    'AL': {
+      permitThreshold: 200, setback: 5, maxHeight: 12,
+      buildingDept: 'County Building Department',
+      deptUrl: 'Varies by county',
+      deptPhone: 'Varies by county',
+      notes: 'Alabama varies by county. Most use 200 sq ft exemption. Check county-specific requirements.',
+      dataSource: 'State - Typical AL county'
+    },
+    
+    'OK': {
+      permitThreshold: 200, setback: 5, maxHeight: 12,
+      buildingDept: 'County or State Fire Marshal',
+      deptUrl: 'Varies by jurisdiction',
+      deptPhone: 'Varies by jurisdiction',
+      notes: 'Oklahoma: Cities/counties with local authority handle permits. Unincorporated areas may require State Fire Marshal permit. Single-family dwellings exempt in some areas.',
+      dataSource: 'State - Varies by OK jurisdiction'
+    },
+    
+    'CT': {
+      permitThreshold: 200, setback: 5, maxHeight: 12,
+      buildingDept: 'Town Building Department',
+      deptUrl: 'Varies by town',
+      deptPhone: 'Varies by town',
+      notes: 'Connecticut enforces by town, not county. Most towns use 200 sq ft exemption. Check town-specific requirements.',
+      dataSource: 'State - Typical CT town'
+    },
+    
+    'IA': {
+      permitThreshold: 200, setback: 5, maxHeight: 12,
+      buildingDept: 'County Building Department',
+      deptUrl: 'Varies by county',
+      deptPhone: 'Varies by county',
+      notes: 'Iowa State Building Code: 200 sq ft exemption typical. Check county requirements.',
+      dataSource: 'State - Typical IA county'
+    },
+    
+    'AR': {
+      permitThreshold: 200, setback: 5, maxHeight: 12,
+      buildingDept: 'County Building Department',
+      deptUrl: 'Varies by county',
+      deptPhone: 'Varies by county',
+      notes: 'Arkansas varies by county. Most use 200 sq ft exemption for detached structures.',
+      dataSource: 'State - Typical AR county'
+    },
+    
+    'MS': {
+      permitThreshold: 200, setback: 5, maxHeight: 12,
+      buildingDept: 'County Building Department',
+      deptUrl: 'Varies by county',
+      deptPhone: 'Varies by county',
+      notes: 'Mississippi varies by county. Most use 200 sq ft exemption.',
+      dataSource: 'State - Typical MS county'
+    },
+    
+    'KS': {
+      permitThreshold: 200, setback: 5, maxHeight: 12,
+      buildingDept: 'County Building Department',
+      deptUrl: 'Varies by county',
+      deptPhone: 'Varies by county',
+      notes: 'Kansas varies by county. Most use 200 sq ft exemption.',
+      dataSource: 'State - Typical KS county'
+    },
+    
+    'NE': {
+      permitThreshold: 200, setback: 5, maxHeight: 12,
+      buildingDept: 'County Building Department',
+      deptUrl: 'Varies by county',
+      deptPhone: 'Varies by county',
+      notes: 'Nebraska varies by county. Most use 200 sq ft exemption.',
+      dataSource: 'State - Typical NE county'
+    },
+    
+    // ===== REMAINING STATES (Add as needed) =====
+    'ID': {permitThreshold: 200, setback: 5, maxHeight: 12, notes: 'Idaho: Typical 200 sq ft exemption.', dataSource: 'State'},
+    'MT': {permitThreshold: 200, setback: 5, maxHeight: 12, notes: 'Montana: Typical 200 sq ft exemption.', dataSource: 'State'},
+    'WY': {permitThreshold: 200, setback: 5, maxHeight: 12, notes: 'Wyoming: Typical 200 sq ft exemption.', dataSource: 'State'},
+    'NM': {permitThreshold: 200, setback: 5, maxHeight: 12, notes: 'New Mexico: Typical 200 sq ft exemption.', dataSource: 'State'},
+    'SD': {permitThreshold: 200, setback: 5, maxHeight: 12, notes: 'South Dakota: Typical 200 sq ft exemption.', dataSource: 'State'},
+    'ND': {permitThreshold: 200, setback: 5, maxHeight: 12, notes: 'North Dakota: Typical 200 sq ft exemption.', dataSource: 'State'},
+    'WV': {permitThreshold: 200, setback: 5, maxHeight: 12, notes: 'West Virginia: Typical 200 sq ft exemption.', dataSource: 'State'},
+    'NH': {permitThreshold: 200, setback: 5, maxHeight: 12, notes: 'New Hampshire: Typical 200 sq ft exemption.', dataSource: 'State'},
+    'VT': {permitThreshold: 200, setback: 5, maxHeight: 12, notes: 'Vermont: Typical 200 sq ft exemption.', dataSource: 'State'},
+    'ME': {permitThreshold: 200, setback: 5, maxHeight: 12, notes: 'Maine: Typical 200 sq ft exemption.', dataSource: 'State'},
+    'RI': {permitThreshold: 200, setback: 5, maxHeight: 12, notes: 'Rhode Island: Typical 200 sq ft exemption.', dataSource: 'State'},
+    'DE': {permitThreshold: 200, setback: 5, maxHeight: 12, notes: 'Delaware: Typical 200 sq ft exemption.', dataSource: 'State'},
+    'HI': {permitThreshold: 200, setback: 5, maxHeight: 12, notes: 'Hawaii: Typical 200 sq ft exemption.', dataSource: 'State'},
+    'AK': {permitThreshold: 200, setback: 5, maxHeight: 12, notes: 'Alaska: Typical 200 sq ft exemption.', dataSource: 'State'},
+};
+
+let autocomplete, place, reportData;
+
+function initAutocomplete() {
+  const input = document.getElementById('address');
+  autocomplete = new google.maps.places.Autocomplete(input, {
+    componentRestrictions: {country: 'US'},
+    types: ['address']
+  });
+  autocomplete.setFields(['address_components', 'geometry']);
+  autocomplete.addListener('place_changed', () => {
+    place = autocomplete.getPlace();
+  });
+}
+
+function parseLocation(placeData) {
+  if (!placeData?.address_components) return null;
+  
+  let city = '', county = '', state = '';
+  
+  for (let comp of placeData.address_components) {
+    if (comp.types.includes('locality')) {
+      city = comp.long_name;
+    }
+    if (comp.types.includes('administrative_area_level_2')) {
+      county = comp.long_name.replace(' County', '');
+    }
+    if (comp.types.includes('administrative_area_level_1')) {
+      state = comp.short_name;
+    }
+  }
+  
+  return { city, county, state };
+}
+
+function getZoningRules(location) {
+  // Try exact city match first
+  const cityKey = `${location.city.toLowerCase()},${location.state.toLowerCase()}`;
+  if (MUNICIPAL_CODES[cityKey]) {
+    return { ...MUNICIPAL_CODES[cityKey], dataSource: 'municipal' };
+  }
+  
+  // Fall back to state defaults
+  if (STATE_DEFAULTS[location.state]) {
+    return {
+      ...STATE_DEFAULTS[location.state],
+      name: location.city || location.county,
+      state: location.state,
+      dataSource: 'state',
+      buildingDept: `${location.city || location.county} Building Department`,
+      notes: 'These are typical state-level requirements. Contact your local building department for exact rules.'
+    };
+  }
+  
+  return null;
+}
+
+function checkFeasibility() {
+  if (!place) {
+    alert('Please select an address from the suggestions');
+    return;
+  }
+
+  const location = parseLocation(place);
+  if (!location || !location.state) {
+    alert('Could not determine your location. Please try a different address.');
+    return;
+  }
+
+  const zoning = getZoningRules(location);
+  if (!zoning) {
+    alert('Sorry, we don\'t have zoning data for this location yet.');
+    return;
+  }
+
+  const lotSize = parseInt(document.getElementById('lot-size').value) || 7500;
+  const shedSize = parseInt(document.getElementById('shed-size').value);
+
+  const usableArea = lotSize * 0.4;
+  const minNeeded = shedSize + (shedSize * 0.3);
+  const needsPermit = shedSize > zoning.permitThreshold;
+
+  reportData = { location, zoning, lotSize, shedSize, needsPermit };
+
+  let verdict, title, desc;
+
+  if (usableArea >= minNeeded && !needsPermit) {
+    verdict = 'feasible';
+    title = 'Great news — a shed looks feasible!';
+    desc = `Based on ${zoning.name} building codes, you should be able to build this shed.`;
+  } else if (usableArea >= minNeeded) {
+    verdict = 'caution';
+    title = 'Looks possible with a permit';
+    desc = `Your shed size requires a building permit in ${zoning.name}.`;
+  } else {
+    verdict = 'unlikely';
+    title = 'This may be challenging';
+    desc = `Space may be tight for this shed size in ${zoning.name}.`;
+  }
+
+  const verdictEl = document.getElementById('verdict');
+  verdictEl.className = `verdict ${verdict} show`;
+  
+  const dataSourceBadge = zoning.dataSource === 'municipal' 
+    ? '<span class="data-source-badge">City-Specific Data</span>' 
+    : '<span class="data-source-badge">State-Level Data</span>';
+  
+  document.getElementById('jurisdiction').innerHTML = `${zoning.name}, ${location.state} ${dataSourceBadge}`;
+  document.getElementById('city-name-gate').textContent = zoning.name;
+  document.getElementById('verdict-title').textContent = title;
+  document.getElementById('verdict-desc').textContent = desc;
+}
+
+function unlockReport() {
+  const email = document.getElementById('email').value.trim();
+  if (!email || !email.includes('@')) {
+    alert('Please enter a valid email address');
+    return;
+  }
+
+  document.getElementById('gate').style.display = 'none';
+  document.getElementById('full-report').classList.add('show');
+
+  const { location, zoning, lotSize, shedSize, needsPermit } = reportData;
+
+  // Populate metrics
+  document.getElementById('lot-val').textContent = lotSize.toLocaleString();
+  document.getElementById('shed-val').textContent = shedSize;
+  document.getElementById('setback-val').textContent = `${zoning.setback} ft`;
+  document.getElementById('permit-val').textContent = needsPermit ? 'Yes' : 'Likely No';
+  document.getElementById('permit-val').style.color = needsPermit ? '#b5693a' : 'var(--green)';
+
+  // Build detail cards
+  const detailsHTML = `
+    <div class="detail-card">
+      <div class="detail-header" onclick="toggle(0)">
+        <h4>🏡 ${zoning.name} Building Requirements</h4>
+        <span id="chevron-0">▼</span>
+      </div>
+      <div class="detail-body" id="body-0">
+        <div class="detail-body-content">
+          <strong>Local Rules:</strong>
+          <ul>
+            <li><strong>Permit Threshold:</strong> ${zoning.permitThreshold} sq ft</li>
+            <li><strong>Required Setbacks:</strong> ${zoning.setback} ft from property lines</li>
+            <li><strong>Max Height:</strong> ${zoning.maxHeight} ft</li>
+            ${zoning.notes ? `<li>${zoning.notes}</li>` : ''}
+          </ul>
+          
+          ${zoning.dataSource === 'municipal' ? 
+            `<div class="building-dept-link">
+              <strong>📞 ${zoning.buildingDept}</strong>
+              ${zoning.deptPhone ? `Phone: ${zoning.deptPhone}<br>` : ''}
+              <a href="${zoning.deptUrl}" target="_blank">Visit ${zoning.name} Building Department Website →</a>
+            </div>` :
+            `<div class="building-dept-link">
+              <strong>⚠️ Contact Your Local Building Department</strong>
+              These are typical ${location.state} state requirements. Your specific city or county may have different rules.
+              ${zoning.deptUrl ? `<br><a href="${zoning.deptUrl}" target="_blank">Visit ${location.state} Building Resources →</a>` : ''}
+            </div>`
+          }
+        </div>
+      </div>
+    </div>
+
+    <div class="detail-card">
+      <div class="detail-header" onclick="toggle(1)">
+        <h4>📏 Space & Setback Analysis</h4>
+        <span id="chevron-1">▼</span>
+      </div>
+      <div class="detail-body" id="body-1">
+        <div class="detail-body-content">
+          <ul>
+            <li><strong>Lot Size:</strong> ${lotSize.toLocaleString()} sq ft ${document.getElementById('lot-size').value ? '(you entered)' : '(estimated)'}</li>
+            <li><strong>Estimated Usable Backyard:</strong> ~${Math.round(lotSize * 0.4).toLocaleString()} sq ft</li>
+            <li><strong>Your Shed:</strong> ${shedSize} sq ft</li>
+            <li><strong>Required Setback:</strong> ${zoning.setback} ft from side/rear property lines</li>
+          </ul>
+          <p style="margin-top:12px;">Sheds must typically be placed in the rear yard, behind the front face of your home. Check your property survey for easements.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="detail-card">
+      <div class="detail-header" onclick="toggle(2)">
+        <h4>📋 Permit Requirements</h4>
+        <span id="chevron-2">▼</span>
+      </div>
+      <div class="detail-body" id="body-2">
+        <div class="detail-body-content">
+          ${needsPermit ? 
+            `<p><strong>A permit is likely required</strong> for a ${shedSize} sq ft shed in ${zoning.name}.</p>
+             <ul>
+               <li>Typical permit threshold: ${zoning.permitThreshold} sq ft</li>
+               <li>Your shed: ${shedSize} sq ft (exceeds threshold)</li>
+               <li>Structures with plumbing/electrical always require permits</li>
+               <li>Contact ${zoning.buildingDept} to apply</li>
+             </ul>` :
+            `<p><strong>A permit may not be required</strong> for a ${shedSize} sq ft shed in ${zoning.name}.</p>
+             <ul>
+               <li>Typical permit threshold: ${zoning.permitThreshold} sq ft</li>
+               <li>Your shed: ${shedSize} sq ft (under threshold)</li>
+               <li>However, always verify with ${zoning.buildingDept}</li>
+               <li>Adding utilities will likely trigger permit requirements</li>
+             </ul>`
+          }
+        </div>
+      </div>
+    </div>
+
+    <div class="detail-card">
+      <div class="detail-header" onclick="toggle(3)">
+        <h4>🏘️ HOA & Additional Considerations</h4>
+        <span id="chevron-3">▼</span>
+      </div>
+      <div class="detail-body" id="body-3">
+        <div class="detail-body-content">
+          <p>Even if local zoning allows your shed, you may need additional approvals:</p>
+          <ul>
+            <li><strong>HOA Rules:</strong> If you're in a homeowners association, check your CC&Rs for style, color, and placement restrictions</li>
+            <li><strong>Deed Restrictions:</strong> Review your property title for any building restrictions</li>
+            <li><strong>Utility Easements:</strong> Cannot build over sewer, gas, or electrical easements</li>
+            <li><strong>Flood Zones:</strong> Additional permits may be required in FEMA flood zones</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  `;
+
+  document.getElementById('details-container').innerHTML = detailsHTML;
+
+  // Send email to your backend here
+  console.log('Email submitted:', email, reportData);
+}
+
+function toggle(i) {
+  const body = document.getElementById(`body-${i}`);
+  const chevron = document.getElementById(`chevron-${i}`);
+  body.classList.toggle('open');
+  chevron.textContent = body.classList.contains('open') ? '▲' : '▼';
+}
+
+function initGoogleMaps() {
+  initAutocomplete();
+}
+</script>
+
+<script async defer
+  src="https://maps.googleapis.com/maps/api/js?key=AIzaSyDKc5y6AvIEU7EmqFf5yko1qdZWUIq8uRI&libraries=places&callback=initGoogleMaps">
+</script>
+
+
+    <!-- Footer -->
+    <footer style="background: var(--primary-color); color: white; padding: 2rem 1rem; margin-top: 3rem;">
+      <div class="container" style="max-width: 1200px; margin: 0 auto; text-align: center;">
+        <p style="margin-bottom: 0.5rem; font-size: 0.9rem;">
+          Powered by <strong>Modern Shed</strong> - Industry Leaders in Prefabricated Structures
+        </p>
+        <p style="font-size: 0.85rem; opacity: 0.8; margin-top: 0.5rem;">
+          This tool provides general guidance. Always verify with your local building department before construction.
+        </p>
+        <p style="font-size: 0.75rem; opacity: 0.6; margin-top: 1rem;">
+          © 2026 Modern Shed. Data compiled from municipal, county, and state building codes.
+        </p>
+      </div>
+    </footer>
+
+</body>
+</html>
